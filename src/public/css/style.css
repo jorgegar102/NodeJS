@@ -1,0 +1,603 @@
+º
+/* =========================================
+   CONFIGURACIÓN GENERAL
+========================================= */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: #f1f5f9;
+  color: #1e293b;
+  min-height: 100vh;
+  padding: 35px 20px;
+}
+
+h1 {
+  color: #172554;
+  font-size: 30px;
+  margin-bottom: 12px;
+}
+
+h2 {
+  color: #334155;
+  font-size: 21px;
+  margin: 30px 0 18px;
+}
+
+p {
+  color: #64748b;
+  margin-bottom: 22px;
+  line-height: 1.6;
+}
+
+/* =========================================
+   CONTENEDOR PRINCIPAL
+========================================= */
+
+body > div,
+.contenedor,
+main {
+  max-width: 1150px;
+  margin: 0 auto;
+}
+
+/* =========================================
+   PANEL DE ADMINISTRACIÓN
+========================================= */
+
+.menu-botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin: 25px 0;
+}
+
+.btn {
+  display: inline-block;
+  border: none;
+  border-radius: 9px;
+  padding: 12px 23px;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: center;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.15);
+}
+
+.btn-azul {
+  background: #2563eb;
+  color: white;
+}
+
+.btn-azul:hover {
+  background: #1d4ed8;
+}
+
+.btn-verde {
+  background: #16a34a;
+  color: white;
+}
+
+.btn-verde:hover {
+  background: #15803d;
+}
+
+/* =========================================
+   FORMULARIOS
+========================================= */
+
+.formulario {
+  background: white;
+  padding: 25px;
+  border-radius: 13px;
+  box-shadow: 0 4px 15px rgba(15, 23, 42, 0.06);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+  max-width: 850px;
+  margin-bottom: 30px;
+}
+
+.formulario input,
+.formulario select,
+.formulario textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 14px;
+  background: #fff;
+  color: #1e293b;
+  outline: none;
+  transition: border 0.2s, box-shadow 0.2s;
+}
+
+.formulario input:focus,
+.formulario select:focus,
+.formulario textarea:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.formulario label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #475569;
+  align-self: center;
+}
+
+.formulario button,
+.formulario .menu-botones {
+  grid-column: 1 / -1;
+}
+
+.formulario .menu-botones {
+  margin-bottom: 0;
+}
+
+.formulario .avatar {
+  max-width: 85px;
+  max-height: 85px;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+/* =========================================
+   TABLAS
+========================================= */
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 15px rgba(15, 23, 42, 0.06);
+  margin: 20px 0 35px;
+}
+
+.tabla th {
+  background: #1e3a8a;
+  color: white;
+  text-align: left;
+  padding: 15px 13px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tabla td {
+  padding: 13px;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 14px;
+  vertical-align: middle;
+}
+
+.tabla tr:last-child td {
+  border-bottom: none;
+}
+
+.tabla tr:hover td {
+  background: #f8fafc;
+}
+
+.tabla a {
+  color: #2563eb;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.tabla a:hover {
+  text-decoration: underline;
+}
+
+.tabla .enlace-borrar {
+  color: #dc2626;
+}
+
+.tabla small {
+  color: #64748b;
+}
+
+/* =========================================
+   IMÁGENES Y AVATARES
+========================================= */
+
+.avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #e2e8f0;
+}
+
+/* =========================================
+   ENLACES
+========================================= */
+
+.enlace-volver,
+.enlace-salir {
+  display: inline-block;
+  margin: 12px 0;
+  color: #2563eb;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.enlace-volver:hover,
+.enlace-salir:hover {
+  text-decoration: underline;
+}
+
+.enlace-salir {
+  color: #dc2626;
+}
+
+/* =========================================
+   DISEÑO DEL LOGIN
+========================================= */
+
+.login-page {
+  min-height: calc(100vh - 70px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 30px 15px;
+  margin: -35px -20px;
+  background: linear-gradient(135deg, #0f172a, #1e3a8a, #2563eb);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 430px;
+  background: #ffffff;
+  padding: 42px 38px;
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+  animation: loginEntrada 0.5s ease;
+}
+
+.login-header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.login-header h1 {
+  color: #172554;
+  font-size: 30px;
+  margin-bottom: 10px;
+}
+
+.login-header p {
+  color: #64748b;
+  font-size: 15px;
+  margin-bottom: 0;
+}
+
+.login-card .form-group {
+  margin-bottom: 22px;
+}
+
+.login-card label {
+  display: block;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 9px;
+}
+
+.login-card input {
+  width: 100%;
+  padding: 14px 15px;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  background: #f8fafc;
+  color: #1e293b;
+  font-size: 14px;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.login-card input:focus {
+  background: #ffffff;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+}
+
+.login-card input::placeholder {
+  color: #94a3b8;
+}
+
+.login-button {
+  width: 100%;
+  padding: 15px;
+  margin-top: 8px;
+  border: none;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.login-button:hover {
+  background: linear-gradient(135deg, #1d4ed8, #1e40af);
+  transform: translateY(-2px);
+  box-shadow: 0 7px 18px rgba(37, 99, 235, 0.25);
+}
+
+.login-button:active {
+  transform: translateY(0);
+}
+
+@keyframes loginEntrada {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =========================================
+   PANEL DE ADMINISTRACIÓN - DISEÑO V2
+========================================= */
+
+.admin-page {
+  width: auto;
+  max-width: none;
+  min-height: calc(100vh - 70px);
+  margin: -35px -20px;
+  padding: 45px 25px;
+  background: #f1f5f9;
+}
+
+.admin-container {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+/* CABECERA */
+
+.admin-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding-bottom: 25px;
+  border-bottom: 1px solid #dbe3ee;
+}
+
+.admin-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.admin-logo {
+  width: 52px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background: #1e3a8a;
+  color: white;
+  font-size: 27px;
+}
+
+.admin-brand-text h1 {
+  font-size: 23px;
+  color: #172554;
+  margin: 0 0 4px;
+}
+
+.admin-brand-text p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.admin-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #dcfce7;
+  color: #166534;
+  padding: 9px 14px;
+  border-radius: 30px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.admin-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #16a34a;
+}
+
+/* BIENVENIDA */
+
+.admin-welcome {
+  padding: 55px 0 35px;
+}
+
+.admin-eyebrow {
+  display: inline-block;
+  color: #2563eb;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  margin-bottom: 14px;
+}
+
+.admin-welcome h2 {
+  color: #172554;
+  font-size: 32px;
+  margin: 0 0 13px;
+}
+
+.admin-welcome p {
+  max-width: 650px;
+  color: #64748b;
+  font-size: 16px;
+  line-height: 1.7;
+  margin: 0;
+}
+
+/* TARJETAS */
+
+.admin-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 25px;
+  margin: 15px 0 55px;
+}
+
+.admin-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  min-height: 210px;
+  padding: 28px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  text-decoration: none;
+  box-shadow: 0 5px 18px rgba(15, 23, 42, 0.04);
+  transition: all 0.25s ease;
+}
+
+.admin-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 14px 30px rgba(15, 23, 42, 0.10);
+  border-color: #bfdbfe;
+}
+
+.admin-card-icon {
+  width: 58px;
+  height: 58px;
+  min-width: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 15px;
+  font-size: 27px;
+}
+
+.admin-icon-blue {
+  background: #dbeafe;
+}
+
+.admin-icon-green {
+  background: #dcfce7;
+}
+
+.admin-card-content h3 {
+  color: #1e293b;
+  font-size: 19px;
+  margin: 3px 0 12px;
+}
+
+.admin-card-content p {
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.7;
+  margin-bottom: 20px;
+}
+
+.admin-card-link {
+  display: inline-block;
+  color: #2563eb;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.admin-card:nth-child(2) .admin-card-link {
+  color: #16a34a;
+}
+
+/* PIE DEL PANEL */
+
+.admin-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding-top: 22px;
+  border-top: 1px solid #dbe3ee;
+}
+
+.admin-footer p {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.admin-logout {
+  color: #dc2626;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.admin-logout:hover {
+  text-decoration: underline;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 700px) {
+  .admin-page {
+    margin: -18px -12px;
+    padding: 28px 16px;
+    min-height: calc(100vh - 36px);
+  }
+
+  .admin-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .admin-welcome {
+    padding: 38px 0 25px;
+  }
+
+  .admin-welcome h2 {
+    font-size: 25px;
+  }
+
+  .admin-options {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin-bottom: 35px;
+  }
+
+  .admin-card {
+    padding: 22px;
+    min-height: auto;
+  }
+
+  .admin-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+

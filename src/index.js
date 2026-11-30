@@ -23,7 +23,7 @@ const db = new sqlite3.Database(dbPath, (err) => {
 // Middlewares
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, 'public')));
-app.use('/admin', adminRoutes);
+app.use(adminRoutes);
 
 // Ruta GET principal: muestra el formulario de login usando index.pug
 app.get('/', (req, res) => {
