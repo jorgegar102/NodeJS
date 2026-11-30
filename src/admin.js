@@ -2,99 +2,163 @@ const express = require('express');
 const router = express.Router();
 const sqlite3 = require('sqlite3').verbose();
 const path = require('path');
+const fs = require('fs');
+const multer = require('multer');
+const pug = require('pug');
 
-// Conexión a la base de datos Database.db
+const publicDir = path.join(__dirname, 'public');
+const viewsDir = path.join(__dirname, 'views');
+if (!fs.existsSync(publicDir)) fs.mkdirSync(publicDir, { recursive: true });
+
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => cb(null, publicDir),
+  filename: (req, file, cb) => cb(null, Date.now() + '-' + file.originalname)
+});
+const upload = multer({ storage });
+
 const dbPath = path.join(__dirname, 'Database.db');
 const db = new sqlite3.Database(dbPath);
 
-// 1. Ruta GET: Muestra el panel con los datos actuales y formularios para añadir nuevos
-router.get('/admin', (req, res) => {
-    // Consultamos las tablas de usuarios y grupos
-    db.all("SELECT * FROM usuarios", [], (err, usuarios) => {
-        db.all("SELECT * FROM grupos", [], (errGr, grupos) => {
-            
-            let html = `
-                <div style="font-family: Arial, sans-serif; margin: 30px; max-width: 800px;">
-                    <h1>Panel de Administración</h1>
-                    <p>Bienvenido. Desde aquí puedes gestionar usuarios y grupos.</p>
-                    <hr>
+const renderVista = (nombreVista, datos = {}) => {
+  return pug.renderFile(path.join(viewsDir, `${nombreVista}.pug`), datos);
+};
 
-                    <!-- SECCIÓN: CREAR GRUPO -->
-                    <h2>Crear Nuevo Grupo</h2>
-                    <form action="/admin/crear-grupo" method="POST" style="margin-bottom: 20px;">
-                        <input type="text" name="nombre" placeholder="Nombre del grupo" required style="padding: 8px; width: 250px;">
-                        <input type="text" name="descripcion" placeholder="Descripción" required style="padding: 8px; width: 250px;">
-                        <button type="submit" style="padding: 8px 15px; background: #28a745; color: white; border: none; cursor: pointer;">Añadir Grupo</button>
-                    </form>
-
-                    <!-- SECCIÓN: CREAR USUARIO -->
-                    <h2>Dar de Alta a Usuario</h2>
-                    <form action="/admin/crear-usuario" method="POST" style="margin-bottom: 30px;">
-                        <input type="text" name="nombre" placeholder="Nombre de usuario" required style="padding: 8px; width: 250px;">
-                        <input type="text" name="id_grupo" placeholder="ID del grupo" required style="padding: 8px; width: 150px;">
-                        <button type="submit" style="padding: 8px 15px; background: #007bff; color: white; border: none; cursor: pointer;">Añadir Usuario</button>
-                    </form>
-                    <hr>
-
-                    <!-- LISTADOS -->
-                    <h3>Grupos Existentes:</h3>
-                    <ul>
-            `;
-
-            if (grupos && grupos.length > 0) {
-                grupos.forEach(g => {
-                    html += `<li>ID: ${g.id_grupo} - <strong>${g.nombre}</strong> (${g.descripcion})</li>`;
-                });
-            } else {
-                html += `<li>No hay grupos creados.</li>`;
-            }
-
-            html += `</ul><h3>Usuarios Registrados:</h3><ul>`;
-
-            if (usuarios && usuarios.length > 0) {
-                usuarios.forEach(u => {
-                    html += `<li><strong>${u.nombre}</strong> (Grupo ID: ${u.id_grupo})</li>`;
-                });
-            } else {
-                html += `<li>No hay usuarios registrados.</li>`;
-            }
-
-            html += `
-                    </ul>
-                    <br><br>
-                    <a href="/" style="text-decoration: none; background: #dc3545; color: white; padding: 10px 15px; border-radius: 5px;">Cerrar sesión</a>
-                </div>
-            `;
-
-            res.send(html);
-        });
-    });
+// Menú principal con botones de Usuarios y Grupos
+router.get('/', (req, res) => {
+  res.send(renderVista('admin', { titulo: 'Admin' }));
 });
 
-// 2. Ruta POST para procesar el formulario de crear grupo
-router.post('/admin/crear-grupo', (req, res) => {
-    const { nombre, descripcion } = req.body;
-    const query = `INSERT INTO grupos (nombre, descripcion) VALUES (?, ?)`;
-    
-    db.run(query, [nombre, descripcion], (err) => {
-        if (err) {
-            return res.status(400).send("Error al crear el grupo: " + err.message);
-        }
-        res.redirect('/admin'); // Recarga el panel al terminar
+// ==================== USUARIOS ====================
+
+router.get('/usuarios', (req, res) => {
+  const sqlUsuarios = `
+    select u.*, g.nombre as nombre_grupo
+    from usuarios u
+    left join grupos g on u.id_grupo = g.id_grupo
+  `;
+
+  db.all(sqlUsuarios, [], (err, usuarios = []) => {
+    if (err) return res.status(500).send('Error al cargar usuarios: ' + err.message);
+
+    db.all('select * from grupos', [], (errG, grupos = []) => {
+      if (errG) return res.status(500).send('Error al cargar grupos: ' + errG.message);
+
+      const idEditar = req.query.editar;
+      if (!idEditar) {
+        return res.send(renderVista('usuarios', {
+          titulo: 'Usuarios',
+          usuarios,
+          grupos,
+          usuarioEditar: null
+        }));
+      }
+
+      db.get('select * from usuarios where id_usuario = ?', [idEditar], (errU, usuarioEditar) => {
+        if (errU) return res.status(500).send('Error al buscar usuario: ' + errU.message);
+        res.send(renderVista('usuarios', {
+          titulo: 'Usuarios',
+          usuarios,
+          grupos,
+          usuarioEditar: usuarioEditar || null
+        }));
+      });
     });
+  });
 });
 
-// 3. Ruta POST para procesar el formulario de crear usuario
-router.post('/admin/crear-usuario', (req, res) => {
-    const { nombre, id_grupo } = req.body;
-    const query = `INSERT INTO usuarios (nombre, id_grupo) VALUES (?, ?)`;
-    
-    db.run(query, [nombre, id_grupo], (err) => {
-        if (err) {
-            return res.status(400).send("Error al crear el usuario: " + err.message);
-        }
-        res.redirect('/admin'); // Recarga el panel al terminar
+router.post('/usuarios/crear', upload.single('foto'), (req, res) => {
+  const { nombre, apellido1, apellido2, fecha_nacimiento, correo, password, telefono, edad, rol, id_grupo } = req.body;
+  const foto = req.file ? req.file.filename : null;
+  const rolFinal = rol === 'admin' ? 'admin' : 'usuario';
+  const grupoFinal = id_grupo && id_grupo !== '' ? id_grupo : null;
+
+  const sql = `insert into usuarios (nombre, apellido1, apellido2, fecha_nacimiento, correo, password, telefono, edad, foto, id_grupo, rol)
+               values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+
+  db.run(sql, [nombre, apellido1, apellido2, fecha_nacimiento, correo, password, telefono, edad, foto, grupoFinal, rolFinal], err => {
+    if (err) return res.status(400).send('Error al crear usuario: ' + err.message);
+    res.redirect('/admin/usuarios');
+  });
+});
+
+router.post('/usuarios/editar/:id', upload.single('foto'), (req, res) => {
+  const id = req.params.id;
+  const { nombre, apellido1, apellido2, fecha_nacimiento, correo, password, telefono, edad, rol, id_grupo } = req.body;
+
+  db.get('select * from usuarios where id_usuario = ?', [id], (err, actual) => {
+    if (err || !actual) return res.status(404).send('Usuario no encontrado');
+
+    const nuevaFoto = req.file ? req.file.filename : actual.foto;
+    const nuevaPassword = password && password.trim() !== '' ? password : actual.password;
+    const rolFinal = rol === 'admin' ? 'admin' : 'usuario';
+    const grupoFinal = id_grupo && id_grupo !== '' ? id_grupo : null;
+
+    const sql = `update usuarios
+                 set nombre = ?, apellido1 = ?, apellido2 = ?, fecha_nacimiento = ?,
+                     correo = ?, password = ?, telefono = ?, edad = ?, foto = ?, id_grupo = ?, rol = ?
+                 where id_usuario = ?`;
+
+    db.run(sql, [nombre, apellido1, apellido2, fecha_nacimiento, correo, nuevaPassword, telefono, edad, nuevaFoto, grupoFinal, rolFinal, id], errUp => {
+      if (errUp) return res.status(400).send('Error al actualizar usuario: ' + errUp.message);
+      res.redirect('/admin/usuarios');
     });
+  });
+});
+
+router.get('/usuarios/eliminar/:id', (req, res) => {
+  db.run('delete from usuarios where id_usuario = ?', [req.params.id], err => {
+    if (err) return res.status(400).send('Error al borrar usuario: ' + err.message);
+    res.redirect('/admin/usuarios');
+  });
+});
+
+// ==================== GRUPOS ====================
+
+router.get('/grupos', (req, res) => {
+  db.all('select * from grupos', [], (err, grupos = []) => {
+    if (err) return res.status(500).send('Error al cargar grupos: ' + err.message);
+
+    const idEditar = req.query.editar;
+    if (!idEditar) {
+      return res.send(renderVista('grupos', {
+        titulo: 'Grupos',
+        grupos,
+        grupoEditar: null
+      }));
+    }
+
+    db.get('select * from grupos where id_grupo = ?', [idEditar], (errG, grupoEditar) => {
+      if (errG) return res.status(500).send('Error al buscar grupo: ' + errG.message);
+      res.send(renderVista('grupos', {
+        titulo: 'Grupos',
+        grupos,
+        grupoEditar: grupoEditar || null
+      }));
+    });
+  });
+});
+
+router.post('/grupos/crear', (req, res) => {
+  const { nombre, descripcion } = req.body;
+  db.run('insert into grupos (nombre, descripcion) values (?, ?)', [nombre, descripcion], err => {
+    if (err) return res.status(400).send('Error al crear grupo: ' + err.message);
+    res.redirect('/admin/grupos');
+  });
+});
+
+router.post('/grupos/editar/:id', (req, res) => {
+  const { nombre, descripcion } = req.body;
+  db.run('update grupos set nombre = ?, descripcion = ? where id_grupo = ?', [nombre, descripcion, req.params.id], err => {
+    if (err) return res.status(400).send('Error al actualizar grupo: ' + err.message);
+    res.redirect('/admin/grupos');
+  });
+});
+
+router.get('/grupos/eliminar/:id', (req, res) => {
+  db.run('delete from grupos where id_grupo = ?', [req.params.id], err => {
+    if (err) return res.status(400).send('Error al borrar grupo: ' + err.message);
+    res.redirect('/admin/grupos');
+  });
 });
 
 module.exports = router;

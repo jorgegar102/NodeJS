@@ -4,6 +4,7 @@ const path = require('path');
 const adminRoutes = require('./admin');
 
 const app = express();
+const port = 3000;
 
 // Configuración de Pug como motor de plantillas
 app.set('view engine', 'pug');
@@ -19,8 +20,10 @@ const db = new sqlite3.Database(dbPath, (err) => {
   }
 });
 
+// Middlewares
 app.use(express.urlencoded({ extended: true }));
-app.use(adminRoutes);
+app.use(express.static(path.join(__dirname, 'public')));
+app.use('/admin', adminRoutes);
 
 // Ruta GET principal: muestra el formulario de login usando index.pug
 app.get('/', (req, res) => {
@@ -30,28 +33,22 @@ app.get('/', (req, res) => {
 // Ruta POST para procesar las credenciales
 app.post('/login', (req, res) => {
   const { usuario, password } = req.body;
-  
-  const query = 'SELECT * FROM usuarios WHERE (nombre = ? COLLATE NOCASE OR correo = ? COLLATE NOCASE) AND password = ?';
+  const sql = 'select * from usuarios where (nombre = ? or correo = ?) and password = ?';
 
-  db.get(query, [usuario, usuario, password], (err, row) => {
+  db.get(sql, [usuario, usuario, password], (err, row) => {
     if (err) {
-      console.error('Error al consultar la base de datos:', err.message);
-      return res.status(500).send('<h1>Error interno del servidor</h1>');
+      return res.render('error', { titulo: 'Error', mensaje: 'Error en la base de datos' });
     }
-
-    if (row) {
-      res.render('bienvenida', {
-        titulo: '¡Acceso concedido!',
-        usuario: row
-      });
-    } else {
-      res.render('error', {
-        titulo: 'Error de acceso'
-      });
+    if (!row) {
+      return res.render('error', { titulo: 'Error', mensaje: 'Usuario o contraseña incorrectos' });
     }
+    if (row.rol === 'admin') {
+      return res.redirect('/admin');
+    }
+    res.render('bienvenida', { titulo: 'Bienvenida', usuario: row });
   });
 });
 
-app.listen(3000, () => {
-  console.log('Servidor iniciado en el puerto 3000');
+app.listen(port, () => {
+  console.log(`Servidor escuchando en http://localhost:${port}`);
 });
