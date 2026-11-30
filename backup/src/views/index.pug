@@ -1,0 +1,20 @@
+
+extends layout
+
+block contenido
+  main.login-page
+    .login-card
+      .login-header
+        h1 Bienvenido
+        p Inicia sesión para continuar
+
+      form(action="/login" method="POST")
+        .form-group
+          label(for="usuario") Usuario o correo electrónico
+          input#usuario(type="text" name="usuario" placeholder="Introduce tu usuario" required)
+
+        .form-group
+          label(for="password") Contraseña
+          input#password(type="password" name="password" placeholder="Introduce tu contraseña" required)
+
+        button.login-button(type="submit") Iniciar sesión

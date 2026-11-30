@@ -1,6 +1,6 @@
 extends layout
 
 block contenido
-  h1 Usuario o contraseña incorrectos
-  br
-  a(href="/") Volver a intentar
+  h1= titulo || 'Error en la solicitud'
+  p(style="color: #dc3545; font-size: 16px; margin: 20px 0;")= mensaje || 'Ha ocurrido un error inesperado.'
+  a.btn.btn-azul(href="javascript:history.back()") ← Volver y corregir

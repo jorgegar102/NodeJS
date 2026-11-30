@@ -1,0 +1,50 @@
+extends layout
+
+block contenido
+  .menu-botones
+    if usuario.rol === 'admin'
+      a.enlace-volver(href="/admin/grupos") ← Volver a grupos
+    else
+      a.enlace-volver(href="/bienvenida") ← Volver al inicio
+    span(style="margin-left: auto; font-size: 14px;")
+      strong= usuario.nombre
+      |  (#{usuario.rol}) | 
+      a.enlace-salir(href="/logout", style="margin: 0;") Cerrar sesión
+
+  .chat-container
+    .chat-header
+      div
+        h2= "Chat del grupo: " + grupo.nombre
+        if grupo.descripcion
+          p= grupo.descripcion
+      if miembros && miembros.length
+        .chat-miembros
+          strong Miembros: 
+          span= miembros.map(m => m.nombre).join(', ')
+
+    .chat-mensajes#chatMensajes
+      if mensajes && mensajes.length
+        each m in mensajes
+          - const esPropio = Number(m.id_emisor) === Number(usuario.id_usuario)
+          .chat-mensaje(class=esPropio ? 'chat-mensaje-propio' : '')
+            if m.autor_foto
+              img.avatar(src="/" + m.autor_foto, alt=m.autor_nombre, onerror="this.onerror=null; this.src='/default.png';")
+            else
+              img.avatar(src="/default.png", alt=m.autor_nombre)
+            .chat-burbuja
+              .chat-info
+                span.chat-autor= esPropio ? 'Tú' : m.autor_nombre + (m.autor_apellido ? ' ' + m.autor_apellido : '')
+                span.chat-fecha= m.fech_envio
+              .chat-texto= m.contenido
+      else
+        p.chat-vacio No hay mensajes en este grupo todavía. ¡Sé el primero en escribir!
+
+    form.chat-formulario(action="/chat/" + grupo.id_grupo + "/enviar", method="POST")
+      input(type="text", name="mensaje", placeholder="Escribe un mensaje en el chat del grupo...", required, autocomplete="off", autofocus)
+      button.btn.btn-azul(type="submit") Enviar
+
+  script.
+    const contenedor = document.getElementById('chatMensajes');
+    if (contenedor) {
+      contenedor.scrollTop = contenedor.scrollHeight;
+    }

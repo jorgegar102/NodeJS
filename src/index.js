@@ -1,52 +1,90 @@
 const express = require('express');
-const sqlite3 = require('sqlite3').verbose();
 const path = require('path');
+const db = require('./db');
 const adminRoutes = require('./admin');
+const chatRoutes = require('./chat');
 
 const app = express();
 const port = 3000;
 
-// Configuración de Pug como motor de plantillas
 app.set('view engine', 'pug');
 app.set('views', path.join(__dirname, 'views'));
-
-// Conexión a la base de datos Database.db
-const dbPath = path.join(__dirname, 'Database.db');
-const db = new sqlite3.Database(dbPath, (err) => {
-  if (err) {
-    console.error('Error al conectar con la base de datos:', err.message);
-  } else {
-    console.log('Conectado a la base de datos Database.db');
-  }
-});
 
 // Middlewares
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, 'public')));
-app.use(adminRoutes);
 
-// Ruta GET principal: muestra el formulario de login usando index.pug
+// Fallback para imágenes inexistentes (evita iconos rotos)
+app.use((req, res, next) => {
+  if (/\.(png|jpg|jpeg|webp|gif|svg)$/i.test(req.path)) {
+    return res.sendFile(path.join(__dirname, 'public', 'default.png'));
+  }
+  next();
+});
+
+// Middleware de sesión mediante cookie
+app.use((req, res, next) => {
+  const cookies = {};
+  (req.headers.cookie || '').split(';').forEach((c) => {
+    const [k, ...v] = c.trim().split('=');
+    if (k) cookies[k] = decodeURIComponent(v.join('='));
+  });
+
+  if (!cookies.id_usuario) {
+    req.usuario = null;
+    return next();
+  }
+
+  const sql = `
+    SELECT u.*, g.nombre AS nombre_grupo
+    FROM usuarios u
+    LEFT JOIN grupos g ON u.id_grupo = g.id_grupo
+    WHERE u.id_usuario = ?
+  `;
+  db.get(sql, [cookies.id_usuario], (err, user) => {
+    req.usuario = user || null;
+    res.locals.usuarioActual = req.usuario;
+    next();
+  });
+});
+
+// Rutas modulares
+app.use(adminRoutes);
+app.use(chatRoutes);
+
+// Autenticación y navegación
 app.get('/', (req, res) => {
+  if (req.usuario) {
+    return res.redirect(req.usuario.rol === 'admin' ? '/admin' : '/bienvenida');
+  }
   res.render('index', { titulo: 'Iniciar Sesión' });
 });
 
-// Ruta POST para procesar las credenciales
 app.post('/login', (req, res) => {
   const { usuario, password } = req.body;
-  const sql = 'select * from usuarios where (nombre = ? or correo = ?) and password = ?';
+  const sql = 'SELECT * FROM usuarios WHERE (nombre = ? OR correo = ?) AND password = ?';
 
   db.get(sql, [usuario, usuario, password], (err, row) => {
-    if (err) {
-      return res.render('error', { titulo: 'Error', mensaje: 'Error en la base de datos' });
+    if (err || !row) {
+      return res.render('error', {
+        titulo: 'Error',
+        mensaje: err ? 'Error en la base de datos' : 'Usuario o contraseña incorrectos'
+      });
     }
-    if (!row) {
-      return res.render('error', { titulo: 'Error', mensaje: 'Usuario o contraseña incorrectos' });
-    }
-    if (row.rol === 'admin') {
-      return res.redirect('/admin');
-    }
-    res.render('bienvenida', { titulo: 'Bienvenida', usuario: row });
+
+    res.setHeader('Set-Cookie', `id_usuario=${row.id_usuario}; Path=/; HttpOnly`);
+    res.redirect(row.rol === 'admin' ? '/admin' : '/bienvenida');
   });
+});
+
+app.get('/bienvenida', (req, res) => {
+  if (!req.usuario) return res.redirect('/');
+  res.render('bienvenida', { titulo: 'Bienvenida', usuario: req.usuario });
+});
+
+app.get('/logout', (req, res) => {
+  res.setHeader('Set-Cookie', 'id_usuario=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT');
+  res.redirect('/');
 });
 
 app.listen(port, () => {

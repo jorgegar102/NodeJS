@@ -1,4 +1,3 @@
-
 extends layout
 
 block contenido
@@ -7,7 +6,6 @@ block contenido
 
       header.admin-header
         .admin-brand
-          span.admin-logo ⚙
           .admin-brand-text
             h1 Panel de administración
             p Gestiona y organiza tu plataforma
@@ -23,16 +21,12 @@ block contenido
 
       section.admin-options
         a.admin-card(href="/admin/usuarios")
-          .admin-card-icon.admin-icon-blue
-            | 👥
           .admin-card-content
             h3 Gestión de usuarios
             p Consulta, crea, modifica y elimina usuarios de la plataforma.
             span.admin-card-link Gestionar usuarios →
         
         a.admin-card(href="/admin/grupos")
-          .admin-card-icon.admin-icon-green
-            | 📁
           .admin-card-content
             h3 Gestión de grupos
             p Organiza los grupos, crea nuevos y administra los existentes.

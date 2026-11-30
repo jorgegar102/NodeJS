@@ -1,0 +1,121 @@
+extends layout
+
+block contenido
+  h1 Usuarios
+  a.enlace-volver(href="/admin") ← Volver al panel
+
+  if usuarioEditar
+    h2 Editar usuario ##{usuarioEditar.id_usuario}
+    form.formulario(action="/admin/usuarios/editar/" + usuarioEditar.id_usuario, method="POST", enctype="multipart/form-data")
+      input(type="text", name="nombre", value=usuarioEditar.nombre, placeholder="Nombre", minlength="2", maxlength="40", pattern="[a-zA-ZáéíóúÁÉÍÓÚñÑ ]+", title="Solo letras y espacios (mínimo 2 caracteres)", required)
+      input(type="text", name="apellido1", value=usuarioEditar.apellido1, placeholder="Primer apellido", minlength="2", maxlength="40", pattern="[a-zA-ZáéíóúÁÉÍÓÚñÑ ]+", title="Solo letras y espacios (mínimo 2 caracteres)", required)
+      input(type="text", name="apellido2", value=usuarioEditar.apellido2, placeholder="Segundo apellido", minlength="2", maxlength="40", pattern="[a-zA-ZáéíóúÁÉÍÓÚñÑ ]+", title="Solo letras y espacios (mínimo 2 caracteres)", required)
+      input#fechaNacimiento(type="date", name="fecha_nacimiento", value=usuarioEditar.fecha_nacimiento, min="1920-01-01", max="2026-12-31", title="Fecha válida de nacimiento", required)
+      input(type="email", name="correo", value=usuarioEditar.correo, placeholder="Correo (ej: usuario@ejemplo.com)", pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}", title="Introduce un correo válido con dominio (ej: usuario@ejemplo.com)", required)
+      input(type="password", name="password", placeholder="Nueva contraseña (mínimo 4 caracteres, dejar vacío para mantener)", minlength="4")
+      input#telefono(type="tel", name="telefono", value=usuarioEditar.telefono, placeholder="Teléfono (9 dígitos)", pattern="[0-9]{9}", maxlength="9", title="Debe contener exactamente 9 dígitos numéricos", oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 9)", required)
+      input#edad(type="number", name="edad", value=usuarioEditar.edad, placeholder="Edad (1-120)", min="1", max="120", required)
+      label Rol:
+      select(name="rol", required)
+        option(value="usuario", selected=(usuarioEditar.rol === 'usuario')) Usuario
+        option(value="admin", selected=(usuarioEditar.rol === 'admin')) Admin
+      label Foto actual:
+      if usuarioEditar.foto
+        img.avatar(src="/" + usuarioEditar.foto, alt="Foto actual", onerror="this.onerror=null; this.src='/default.png';")
+      else
+        img.avatar(src="/default.png", alt="Sin foto")
+      label Cambiar foto:
+      input(type="file", name="foto", accept="image/png, image/jpeg, image/webp")
+      label Grupo:
+      select(name="id_grupo")
+        option(value="") Sin grupo
+        if grupos && grupos.length
+          each g in grupos
+            option(value=g.id_grupo, selected=(Number(usuarioEditar.id_grupo) === Number(g.id_grupo)))= g.nombre
+      .menu-botones
+        button.btn.btn-azul(type="submit") Guardar cambios
+        a.enlace-volver(href="/admin/usuarios") Cancelar
+  else
+    h2 Crear usuario
+    form.formulario(action="/admin/usuarios/crear", method="POST", enctype="multipart/form-data")
+      input(type="text", name="nombre", placeholder="Nombre", minlength="2", maxlength="40", pattern="[a-zA-ZáéíóúÁÉÍÓÚñÑ ]+", title="Solo letras y espacios (mínimo 2 caracteres)", required)
+      input(type="text", name="apellido1", placeholder="Primer apellido", minlength="2", maxlength="40", pattern="[a-zA-ZáéíóúÁÉÍÓÚñÑ ]+", title="Solo letras y espacios (mínimo 2 caracteres)", required)
+      input(type="text", name="apellido2", placeholder="Segundo apellido", minlength="2", maxlength="40", pattern="[a-zA-ZáéíóúÁÉÍÓÚñÑ ]+", title="Solo letras y espacios (mínimo 2 caracteres)", required)
+      input#fechaNacimiento(type="date", name="fecha_nacimiento", min="1920-01-01", max="2026-12-31", title="Fecha válida de nacimiento", required)
+      input(type="email", name="correo", placeholder="Correo (ej: usuario@ejemplo.com)", pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}", title="Introduce un correo válido con dominio (ej: usuario@ejemplo.com)", required)
+      input(type="password", name="password", placeholder="Contraseña (mínimo 4 caracteres)", minlength="4", required)
+      input#telefono(type="tel", name="telefono", placeholder="Teléfono (9 dígitos)", pattern="[0-9]{9}", maxlength="9", title="Debe contener exactamente 9 dígitos numéricos", oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 9)", required)
+      input#edad(type="number", name="edad", placeholder="Edad (1-120)", min="1", max="120", required)
+      label Rol:
+      select(name="rol", required)
+        option(value="usuario") Usuario
+        option(value="admin") Admin
+      label Foto:
+      input(type="file", name="foto", accept="image/png, image/jpeg, image/webp")
+      label Grupo:
+      select(name="id_grupo")
+        option(value="") Sin grupo
+        if grupos && grupos.length
+          each g in grupos
+            option(value=g.id_grupo)= g.nombre
+      button.btn.btn-azul(type="submit") Añadir usuario
+
+  h2 Listado de usuarios
+  table.tabla
+    tr
+      th Foto
+      th Nombre
+      th Contacto
+      th Edad
+      th Rol
+      th Grupo
+      th Acciones
+    if usuarios && usuarios.length
+      each u in usuarios
+        tr
+          td
+            if u.foto
+              img.avatar(src="/" + u.foto, alt=u.nombre, onerror="this.onerror=null; this.src='/default.png';")
+            else
+              img.avatar(src="/default.png", alt="Sin foto")
+          td #{u.nombre} #{u.apellido1} #{u.apellido2}
+          td
+            | #{u.correo}
+            br
+            small #{u.telefono}
+          td
+            | #{u.edad} años
+            br
+            small #{u.fecha_nacimiento}
+          td= u.rol || 'usuario'
+          td= u.nombre_grupo || u.id_grupo || "-"
+          td
+            a(href="/admin/usuarios?editar=" + u.id_usuario) Editar
+            |  | 
+            a.enlace-borrar(href="/admin/usuarios/eliminar/" + u.id_usuario, onclick="return confirm('¿Borrar usuario?')") Borrar
+    else
+      tr
+        td(colspan="7") No hay usuarios.
+
+  script.
+    // Límite de fecha máxima a hoy y cálculo automático de edad
+    const fechaInputs = document.querySelectorAll('input[type="date"][name="fecha_nacimiento"]');
+    const edadInputs = document.querySelectorAll('input[type="number"][name="edad"]');
+    const hoyStr = new Date().toISOString().split('T')[0];
+
+    fechaInputs.forEach((fInput, idx) => {
+      fInput.max = hoyStr;
+      fInput.addEventListener('change', () => {
+        if (!fInput.value) return;
+        const nac = new Date(fInput.value);
+        const hoy = new Date();
+        let edad = hoy.getFullYear() - nac.getFullYear();
+        const m = hoy.getMonth() - nac.getMonth();
+        if (m < 0 || (m === 0 && hoy.getDate() < nac.getDate())) {
+          edad--;
+        }
+        if (edad >= 0 && edad <= 120 && edadInputs[idx]) {
+          edadInputs[idx].value = edad;
+        }
+      });
+    });

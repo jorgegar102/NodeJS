@@ -1,0 +1,23 @@
+extends layout
+
+block contenido
+  h1 ¡Acceso concedido!
+  p Bienvenido, 
+    strong= usuario.nombre
+    |  (Rol: #{usuario.rol})
+
+  if usuario.nombre_grupo
+    p Perteneces al grupo: 
+      strong= usuario.nombre_grupo
+    p
+      a.btn.btn-azul(href="/chat") Entrar al chat de mi grupo
+  else if usuario.rol !== 'admin'
+    p
+      em Actualmente no estás asignado a ningún grupo. Contacta al administrador para que te asigne uno.
+
+  if usuario.rol === 'admin'
+    p
+      a(href="/admin") Ir al panel de administración
+
+  br
+  a.enlace-salir(href="/logout") Cerrar sesión

@@ -1,0 +1,37 @@
+extends layout
+
+block contenido
+  main.admin-page
+    .admin-container
+
+      header.admin-header
+        .admin-brand
+          .admin-brand-text
+            h1 Panel de administración
+            p Gestiona y organiza tu plataforma
+
+        .admin-status
+          span.admin-status-dot
+          | Panel activo
+
+      section.admin-welcome
+        span.admin-eyebrow ÁREA DE ADMINISTRACIÓN
+        h2 ¡Bienvenido al panel de control!
+        p Desde aquí puedes gestionar los usuarios y los grupos de la plataforma. Selecciona una opción para comenzar.
+
+      section.admin-options
+        a.admin-card(href="/admin/usuarios")
+          .admin-card-content
+            h3 Gestión de usuarios
+            p Consulta, crea, modifica y elimina usuarios de la plataforma.
+            span.admin-card-link Gestionar usuarios →
+        
+        a.admin-card(href="/admin/grupos")
+          .admin-card-content
+            h3 Gestión de grupos
+            p Organiza los grupos, crea nuevos y administra los existentes.
+            span.admin-card-link Gestionar grupos →
+
+      footer.admin-footer
+        p Panel de administración · Proyecto NodeJS
+        a.admin-logout(href="/") ← Volver al login
