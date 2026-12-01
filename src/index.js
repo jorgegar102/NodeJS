@@ -60,15 +60,17 @@ app.get('/', (req, res) => {
   res.render('index', { titulo: 'Iniciar Sesión' });
 });
 
-app.post('/login', (req, res) => {
-  const { usuario, password } = req.body;
+app.post('/', (req, res) => {
+  const usuario = (req.body.usuario || '').trim();
+  const password = req.body.password || '';
   const sql = 'SELECT * FROM usuarios WHERE (nombre = ? OR correo = ?) AND password = ?';
 
   db.get(sql, [usuario, usuario, password], (err, row) => {
     if (err || !row) {
-      return res.render('error', {
-        titulo: 'Error',
-        mensaje: err ? 'Error en la base de datos' : 'Usuario o contraseña incorrectos'
+      return res.status(err ? 500 : 401).render('index', {
+        titulo: 'Iniciar Sesión',
+        error: err ? 'Error en la base de datos' : 'Usuario o contraseña incorrectos',
+        usuario
       });
     }
 

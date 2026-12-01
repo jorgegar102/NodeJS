@@ -183,6 +183,16 @@ a:hover {
   margin-bottom: 20px;
 }
 
+.login-error {
+  background-color: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+  padding: 10px 12px;
+  margin-bottom: 16px;
+  font-size: 14px;
+  text-align: center;
+}
+
 .login-card .form-group {
   margin-bottom: 15px;
 }

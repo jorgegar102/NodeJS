@@ -1,4 +1,3 @@
-
 extends layout
 
 block contenido
@@ -8,10 +7,13 @@ block contenido
         h1 Bienvenido
         p Inicia sesión para continuar
 
-      form(action="/login" method="POST")
+      if error
+        .login-error= error
+
+      form(action="/" method="POST")
         .form-group
           label(for="usuario") Usuario o correo electrónico
-          input#usuario(type="text" name="usuario" placeholder="Introduce tu usuario" required)
+          input#usuario(type="text" name="usuario" value=usuario || '' placeholder="Introduce tu usuario" required)
 
         .form-group
           label(for="password") Contraseña
